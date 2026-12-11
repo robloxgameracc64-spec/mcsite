@@ -16,6 +16,7 @@
       .boot p { margin: 0; }
       .boot small { color: #5d5d66; }
       .boot a { color: #62c8ff; }
+      .boot code { color: #9fe870; word-break: break-all; }
     </style>
   </head>
   <body>
@@ -34,49 +35,75 @@
        * at github.io: every file is fetched from raw.githubusercontent.com
        * and mounted in-memory.
        *
-       *   launcher markup  -> document.write, with assets/ rewritten to raw
+       *   launcher markup  -> document.write, relative paths rewritten
        *   css              -> inlined <style> (fonts swapped for blob urls)
        *   app.js           -> inlined <script>, plus a game resolver hook
        *   game builds      -> fetched as bytes, wrapped in a text/html blob,
        *                       handed to the iframe as blob: url
+       *
+       * Assets are pinned to PIN (a commit): branch URLs can be served stale
+       * by the raw CDN for a while, and a stale app.js would point the game
+       * iframe at Sites itself (404). PIN is verified to include the resolver
+       * hook. After changing index.html / app.js / css, bump PIN to the new
+       * commit and repaste this embed.
        *
        * Paste this whole file into Sites: Insert -> Embed -> Embed code.
        */
       (async () => {
         const USER = "robloxgameracc64-spec";
         const REPO = "mcsite";
-        const BRANCH = "main";
-        const RAW = `https://raw.githubusercontent.com/${USER}/${REPO}/${BRANCH}/`;
+        const PIN = "9192b7972cc4a31e5896403c8e6299019bf19baa";
+        const FALLBACK = "main";
+
+        const bases = [
+          `https://raw.githubusercontent.com/${USER}/${REPO}/${PIN}/`,
+          `https://raw.githubusercontent.com/${USER}/${REPO}/${FALLBACK}/`,
+        ];
 
         const boot = document.getElementById("boot");
 
-        async function fetchText(path) {
-          const res = await fetch(RAW + path, { cache: "no-cache" });
-          if (!res.ok) throw new Error(`${path}: ${res.status}`);
-          return res.text();
+        async function fetchFirst(path, read) {
+          let lastError = null;
+          for (const base of bases) {
+            try {
+              const res = await fetch(base + path, { cache: "no-cache" });
+              if (!res.ok) throw new Error(`${path}: ${res.status}`);
+              const value = await read(res);
+              if (value) return { value, base };
+            } catch (error) {
+              lastError = error;
+            }
+          }
+          throw lastError || new Error(`${path}: unavailable`);
         }
 
-        function fetchFont(path) {
-          return fetch(RAW + path, { cache: "force-cache" })
-            .then((res) => {
-              if (!res.ok) throw new Error(`${path}: ${res.status}`);
-              return res.blob();
-            })
-            .then((blob) => URL.createObjectURL(blob));
-        }
+        const text = (res) => res.text();
+        const blobUrl = (res) => res.blob().then((blob) => URL.createObjectURL(blob));
 
         try {
-          const [html, css, js, fontPixel, fontSans] = await Promise.all([
-            fetchText("index.html"),
-            fetchText("assets/css/style.css"),
-            fetchText("assets/js/app.js"),
-            fetchFont("assets/fonts/minecraftia.woff"),
-            fetchFont("assets/fonts/geist-latin.woff2"),
+          const [htmlRes, cssRes, jsRes, fontPixelRes, fontSansRes] = await Promise.all([
+            fetchFirst("index.html", text),
+            fetchFirst("assets/css/style.css", text),
+            fetchFirst("assets/js/app.js", text),
+            fetchFirst("assets/fonts/minecraftia.woff", blobUrl),
+            fetchFirst("assets/fonts/geist-latin.woff2", blobUrl),
           ]);
 
+          const html = htmlRes.value;
+          const css = cssRes.value;
+          const js = jsRes.value;
+          const RAW = jsRes.base;
+
+          // Old cached launchers navigate the iframe to a relative games/ path,
+          // which Google Sites answers with a 404. Refuse to boot a launcher
+          // that cannot resolve builds through the blob hook.
+          if (!js.includes("MCSITE_RESOLVE_GAME")) {
+            throw new Error("launcher script is stale — pinned build not reachable");
+          }
+
           const fonts = {
-            "minecraftia.woff": fontPixel,
-            "geist-latin.woff2": fontSans,
+            "minecraftia.woff": fontPixelRes.value,
+            "geist-latin.woff2": fontSansRes.value,
           };
 
           const cssInline = css.replace(
@@ -84,10 +111,10 @@
             (match, name) => fonts[name] || match
           );
 
-          // Rewrite relative asset references in the markup and in app.js
-          // (cover thumbnails) so they hit raw instead of the Sites origin.
-          const pinAssets = (text) =>
-            text
+          // Rewrite relative asset references in markup and app.js so covers
+          // and downloads hit raw instead of the Sites origin.
+          const pinAssets = (value) =>
+            value
               .replace(/(["'(])assets\//g, `$1${RAW}assets/`)
               .replace(/(["'])downloads\//g, `$1${RAW}downloads/`);
 
@@ -127,8 +154,11 @@ window.MCSITE_RESOLVE_GAME = (() => {
         } catch (error) {
           if (!boot) return;
           boot.innerHTML =
-            '<p>could not reach github.</p>' +
+            '<p>could not load mcsite.</p>' +
             '<small>this embed needs raw.githubusercontent.com to be reachable.</small>' +
+            "<small><code>" +
+            String(error && error.message ? error.message : error) +
+            "</code></small>" +
             '<small><a href="https://github.com/' +
             USER +
             "/" +

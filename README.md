@@ -14,21 +14,20 @@ Worlds save to the browser's storage per origin. No accounts, no server.
 
 ## Embed in Google Sites
 
-1. In Google Sites: **Insert → Embed → Embed code**.
-2. Paste:
+Sites can't store HTML files, and `github.io` is blocked on some school
+networks. `sites-embed.html` is a self-contained loader: paste its **entire
+contents** into **Insert → Embed → Embed code**. It fetches the launcher,
+covers, fonts, and game builds from `raw.githubusercontent.com` and mounts them
+in-memory — the game iframe is a local `blob:` document, so Google Sites never
+sees a relative `games/...` request.
 
-```html
-<iframe
-  src="https://robloxgameracc64-spec.github.io/mcsite/?embed=1"
-  width="100%"
-  height="640"
-  style="border:0;border-radius:16px"
-  allow="fullscreen; autoplay; gamepad"
-  allowfullscreen
-></iframe>
-```
+The loader is pinned to a commit (`PIN` in `sites-embed.html`). After changing
+`index.html`, `app.js`, or the CSS, bump `PIN` to the new commit SHA and repaste
+the embed. If the pinned script lacks the resolver hook, the loader refuses to
+boot instead of 404ing.
 
-3. Size the block around **1000 × 640** for three posters side by side.
+`?embed=1` still controls the compact layout, and the loader adds it
+automatically when it mounts the launcher.
 
 Deep links open straight into a build:
 
