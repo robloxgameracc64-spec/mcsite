@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#060607" />
+    <meta name="description" content="mcsite — pick a Minecraft build and play right in your browser." />
+    <title>mcsite — browser minecraft launcher</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/minecraftia.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+      if (new URLSearchParams(location.search).has("embed")) {
+        document.documentElement.classList.add("is-embed");
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" />
+      </symbol>
+      <symbol id="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17 17 7M8.5 7H17v8.5" />
+      </symbol>
+      <symbol id="icon-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+        <circle cx="8.4" cy="8.4" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="15.6" cy="8.4" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="8.4" cy="15.6" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="15.6" cy="15.6" r="1.15" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8.5 3.5h-5v5M15.5 3.5h5v5M8.5 20.5h-5v-5M15.5 20.5h5v-5" />
+      </symbol>
+      <symbol id="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 8.5h5v-5M20.5 8.5h-5v-5M3.5 15.5h5v5M20.5 15.5h-5v5" />
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M8.2 5.4v13.2L18.6 12 8.2 5.4Z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-reload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19.5 11a7.75 7.75 0 1 0-2.2 5.95" />
+        <path d="M19.5 5.2v5.8h-5.8" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5" />
+        <path d="M4.2 16.5v3.8h15.6v-3.8" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 4h6v6M20 4l-9 9" />
+        <path d="M18 13v6H5V6h6" />
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+      <symbol id="icon-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" />
+      </symbol>
+    </svg>
+
+    <div class="atmosphere" aria-hidden="true">
+      <div class="glow glow-cyan"></div>
+      <div class="glow glow-green"></div>
+      <div class="glow glow-orange"></div>
+      <div class="grid"></div>
+      <div class="dust"></div>
+      <div class="grain"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="mcsite, back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 1.8 22.2 7v10L12 22.2 1.8 17V7L12 1.8Z" fill="#0b0d0b" stroke="rgba(255,255,255,.15)" stroke-width=".8" />
+            <path d="M12 2.8 21 7.4 12 12 3 7.4 12 2.8Z" fill="#8bdc72" />
+            <path d="M3 7.4 12 12v9.2L3 16.6V7.4Z" fill="#6b4a2f" />
+            <path d="M21 7.4 12 12v9.2l9-4.6V7.4Z" fill="#4c3421" />
+            <path d="M3 10.6 12 15.2M3 13.6 12 18.2M21 10.6 12 15.2" stroke="rgba(0,0,0,.18)" stroke-width=".7" />
+            <path d="M5.2 8.2 8 9.6M14 8.4l2.6-1.3" stroke="rgba(255,255,255,.24)" stroke-width=".7" />
+          </svg>
+        </span>
+        <span class="brand-name">mcsite</span>
+        <span class="brand-tag">/ browser builds</span>
+      </a>
+
+      <div class="topbar-right">
+        <nav class="nav" aria-label="Sections">
+          <a href="#versions">versions</a>
+        </nav>
+        <button class="fullscreen-toggle" id="pageFullscreen" type="button" aria-pressed="false" title="Toggle fullscreen (F)">
+          <svg class="icon icon-expand" aria-hidden="true"><use href="#icon-expand" /></svg>
+          <svg class="icon icon-collapse" aria-hidden="true"><use href="#icon-collapse" /></svg>
+          <span class="fs-label">fullscreen</span>
+        </button>
+        <span class="kbd-hint">press <kbd>1</kbd>–<kbd>3</kbd> to launch</span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> 3 builds ready <span class="eyebrow-sep">/</span> browser minecraft</p>
+          <h1 class="hero-title" id="hero-title">pick a world<span class="accent-dot">.</span></h1>
+          <p class="lede">
+            three eaglercraft builds, running right here in the tab. no installs, no accounts,
+            no launcher downloads. pick a poster and drop in.
+          </p>
+          <div class="hero-actions">
+            <a class="button is-primary" href="#versions">
+              choose a build
+              <svg class="icon arrow" aria-hidden="true"><use href="#icon-arrow-down" /></svg>
+            </a>
+            <button class="button is-ghost" id="randomBuild" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-dice" /></svg>
+              random build
+            </button>
+          </div>
+          <dl class="hero-stats">
+            <div>
+              <dt>builds</dt>
+              <dd>3</dd>
+            </div>
+            <div>
+              <dt>installs</dt>
+              <dd>0</dd>
+            </div>
+            <div>
+              <dt>total size</dt>
+              <dd>178<span>mb</span></dd>
+            </div>
+            <div>
+              <dt>saves</dt>
+              <dd>local</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="status-panel panel" aria-label="Build status">
+          <div class="status-head">
+            <span>build status</span>
+            <span class="status-live"><i></i>3/3 ready</span>
+          </div>
+          <ul class="status-list">
+            <li>
+              <button class="status-row" type="button" data-launch="1.12" style="--row-accent: #62c8ff">
+                <img class="status-thumb" src="assets/covers/1.12.webp" alt="" loading="lazy" />
+                <span class="status-copy"><strong>1.12</strong><small>world of color</small></span>
+                <span class="status-size">22 mb</span>
+                <svg class="icon status-arrow" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg>
+              </button>
+            </li>
+            <li>
+              <button class="status-row" type="button" data-launch="26.2" style="--row-accent: #ffa86b">
+                <img class="status-thumb" src="assets/covers/26.2.webp" alt="" loading="lazy" />
+                <span class="status-copy"><strong>26.2</strong><small>tiny takeover</small></span>
+                <span class="status-size">73 mb</span>
+                <svg class="icon status-arrow" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg>
+              </button>
+            </li>
+            <li>
+              <button class="status-row" type="button" data-launch="26.3" style="--row-accent: #9fe870">
+                <img class="status-thumb" src="assets/covers/26.3.webp" alt="" loading="lazy" />
+                <span class="status-copy"><strong>26.3</strong><small>wilderness bound</small></span>
+                <span class="status-size">75 mb</span>
+                <svg class="icon status-arrow" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg>
+              </button>
+            </li>
+          </ul>
+          <div class="status-foot">
+            <span>click a row to launch</span>
+            <span><kbd>f</kbd> fullscreen</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section versions" id="versions" aria-labelledby="versions-title">
+        <header class="section-head">
+          <h2 id="versions-title">versions</h2>
+          <p>three builds. pick your poison.</p>
+          <span class="section-meta">1.12 · 26.2 · 26.3</span>
+        </header>
+
+        <div class="game-grid">
+          <article class="game-card reveal" style="--card-accent: #62c8ff; --order: 0" data-version="1.12">
+            <button class="game-media" type="button" data-launch="1.12" aria-label="Launch Minecraft 1.12, world of color">
+              <img class="game-cover" src="assets/covers/1.12.webp" alt="Minecraft 1.12 World of Color cover art" loading="lazy" width="600" height="800" />
+              <span class="game-vignette"></span>
+              <span class="game-top">
+                <span class="badge"><i></i>classic</span>
+                <span class="size-chip">22 mb</span>
+              </span>
+              <span class="game-info">
+                <span class="game-edition">world of color</span>
+                <span class="game-title">1.12</span>
+                <span class="game-meta">classic survival · wasm-gc</span>
+                <span class="game-cta"><svg class="icon" aria-hidden="true"><use href="#icon-play" /></svg>launch build</span>
+              </span>
+            </button>
+            <div class="game-body">
+              <p class="game-desc">the classic build. familiar survival, buttery in the browser.</p>
+              <div class="game-row">
+                <span class="game-spec">22 mb · wasm-gc</span>
+                <span class="game-tools">
+                  <button type="button" data-launch-new="1.12" title="Open 1.12 in a new tab" aria-label="Open 1.12 in a new tab">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg>
+                  </button>
+                  <a href="downloads/eaglercraft-1.12.zip" download title="Download 1.12 zip" aria-label="Download 1.12 zip">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article class="game-card reveal" style="--card-accent: #ffa86b; --order: 1" data-version="26.2">
+            <button class="game-media" type="button" data-launch="26.2" aria-label="Launch Minecraft 26.2, tiny takeover">
+              <img class="game-cover" src="assets/covers/26.2.webp" alt="Minecraft 26.2 Tiny Takeover cover art" loading="lazy" width="600" height="800" />
+              <span class="game-vignette"></span>
+              <span class="game-top">
+                <span class="badge"><i></i>stable</span>
+                <span class="size-chip">73 mb</span>
+              </span>
+              <span class="game-info">
+                <span class="game-edition">tiny takeover</span>
+                <span class="game-title">26.2</span>
+                <span class="game-meta">new drops · new mobs</span>
+                <span class="game-cta"><svg class="icon" aria-hidden="true"><use href="#icon-play" /></svg>launch build</span>
+              </span>
+            </button>
+            <div class="game-body">
+              <p class="game-desc">the steady build. new drops, new mobs, tiny chaos.</p>
+              <div class="game-row">
+                <span class="game-spec">73 mb · 26.2</span>
+                <span class="game-tools">
+                  <button type="button" data-launch-new="26.2" title="Open 26.2 in a new tab" aria-label="Open 26.2 in a new tab">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg>
+                  </button>
+                  <a href="downloads/eaglercraft-26.2.zip" download title="Download 26.2 zip" aria-label="Download 26.2 zip">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article class="game-card reveal" style="--card-accent: #9fe870; --order: 2" data-version="26.3">
+            <button class="game-media" type="button" data-launch="26.3" aria-label="Launch Minecraft 26.3, wilderness bound">
+              <img class="game-cover" src="assets/covers/26.3.webp" alt="Minecraft 26.3 Wilderness Bound cover art" loading="lazy" width="600" height="800" />
+              <span class="game-vignette"></span>
+              <span class="game-top">
+                <span class="badge is-latest"><i></i>latest</span>
+                <span class="size-chip">75 mb</span>
+              </span>
+              <span class="game-info">
+                <span class="game-edition">wilderness bound</span>
+                <span class="game-title">26.3</span>
+                <span class="game-meta">wild terrain · newest build</span>
+                <span class="game-cta"><svg class="icon" aria-hidden="true"><use href="#icon-play" /></svg>launch build</span>
+              </span>
+            </button>
+            <div class="game-body">
+              <p class="game-desc">the freshest build. wild terrain, fresh content, zero installs.</p>
+              <div class="game-row">
+                <span class="game-spec">75 mb · newest</span>
+                <span class="game-tools">
+                  <button type="button" data-launch-new="26.3" title="Open 26.3 in a new tab" aria-label="Open 26.3 in a new tab">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg>
+                  </button>
+                  <a href="downloads/eaglercraft-26.3.zip" download title="Download 26.3 zip" aria-label="Download 26.3 zip">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p class="footer-sign">have fun out there<span class="accent-dot">.</span></p>
+      <div class="footer-row">
+        <span>© 2026 mcsite</span>
+        <span class="footer-note">not affiliated with mojang, microsoft, or the eaglercraft project.</span>
+        <a href="#top">back to top <svg class="icon" aria-hidden="true"><use href="#icon-up" /></svg></a>
+      </div>
+    </footer>
+
+    <div class="game-overlay" id="gameOverlay" hidden aria-hidden="true">
+      <div class="game-shell" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+        <header class="game-bar">
+          <div class="game-id">
+            <img id="gameThumb" src="assets/covers/1.12.webp" alt="" />
+            <div>
+              <strong id="gameTitle">1.12</strong>
+              <span id="gameEdition">world of color</span>
+            </div>
+          </div>
+          <span class="game-hint" id="gameHint">esc to leave · f for fullscreen</span>
+          <div class="game-tools">
+            <button class="tool-btn" id="reloadGame" type="button" title="Reload game" aria-label="Reload game">
+              <svg class="icon" aria-hidden="true"><use href="#icon-reload" /></svg>
+            </button>
+            <a class="tool-btn" id="openGame" href="#" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open in a new tab">
+              <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg>
+            </a>
+            <button class="tool-btn" id="overlayFullscreen" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen" aria-pressed="false">
+              <svg class="icon icon-expand" aria-hidden="true"><use href="#icon-expand" /></svg>
+              <svg class="icon icon-collapse" aria-hidden="true"><use href="#icon-collapse" /></svg>
+            </button>
+            <button class="tool-btn is-danger" id="closeGame" type="button" title="Leave game" aria-label="Leave game">
+              <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+              <span class="tool-label">close</span>
+            </button>
+          </div>
+        </header>
+        <div class="game-stage">
+          <iframe id="gameFrame" title="Minecraft game" allow="fullscreen; autoplay; gamepad"></iframe>
+          <div class="game-loader" id="gameLoader">
+            <div class="loader-blocks" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="loader-kicker" id="loaderKicker">launching 1.12</p>
+            <h2 class="loader-title">building terrain</h2>
+            <p class="loader-note" id="loaderNote">first load can take a moment.</p>
+            <div class="loader-bar" aria-hidden="true"><i></i></div>
+            <button class="text-button" id="loadOpenTab" type="button">trouble loading? open in a new tab</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="protocol-banner" id="protocolBanner" hidden>
+      <span class="live-dot"></span>
+      <p>opened from a file — run <code>start.bat</code> for saves, fullscreen, and in-page play.</p>
+      <button type="button" id="dismissBanner" aria-label="Dismiss notice">dismiss</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/app.js" defer></script>
+  </body>
+</html>
