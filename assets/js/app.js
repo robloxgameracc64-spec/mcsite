@@ -329,7 +329,10 @@
     try {
       frame.contentWindow.location.reload();
     } catch {
-      if (!gameResolver) frame.src = `${version.file}?reload=${Date.now()}`;
+      // blob: documents cannot always be told to reload cross-context.
+      if (gameResolver && frame.src) frame.src = frame.src;
+      else if (!gameResolver) frame.src = `${version.file}?reload=${Date.now()}`;
+      else hideLoader();
     }
   });
 
