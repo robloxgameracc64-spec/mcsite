@@ -64,6 +64,15 @@
       <symbol id="icon-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" />
       </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2.5" />
+        <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15" />
+      </symbol>
+      <symbol id="icon-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="7" rx="2" />
+        <rect x="3" y="13" width="18" height="7" rx="2" />
+        <path d="M7 7.5h.01M7 16.5h.01" />
+      </symbol>
     </svg>
 
     <div class="atmosphere" aria-hidden="true">
@@ -188,6 +197,20 @@
           <span class="section-meta">1.12 · 26.2 · 26.3</span>
         </header>
 
+        <div class="version-tabs" role="tablist" aria-label="Versions and server">
+          <button class="version-tab is-active" id="tabBuilds" type="button" role="tab" aria-selected="true" aria-controls="buildsPanel" data-tab="builds">
+            builds
+            <span class="tab-count">3</span>
+          </button>
+          <button class="version-tab" id="tabServer" type="button" role="tab" aria-selected="false" aria-controls="serverPanel" data-tab="server">
+            <svg class="icon" aria-hidden="true"><use href="#icon-server" /></svg>
+            server
+            <span class="tab-dot" id="tabServerDot" data-state="checking" aria-hidden="true"></span>
+          </button>
+          <span class="version-tab-note">the server tab is the live 26.2 relay</span>
+        </div>
+
+        <div class="tab-panel" id="buildsPanel" role="tabpanel" aria-labelledby="tabBuilds" data-panel="builds">
         <div class="game-grid">
           <article class="game-card reveal" style="--card-accent: #62c8ff; --order: 0" data-version="1.12">
             <button class="game-media" type="button" data-launch="1.12" aria-label="Launch Minecraft 1.12, world of color">
@@ -282,6 +305,53 @@
             </div>
           </article>
         </div>
+        </div>
+
+        <div class="tab-panel" id="serverPanel" role="tabpanel" aria-labelledby="tabServer" data-panel="server" hidden>
+          <div class="server-grid">
+            <article class="server-card server-status-card">
+              <div class="server-card-head">
+                <span class="eyebrow">ec26 relay</span>
+                <span class="server-badge" id="serverBadge" data-state="checking">
+                  <i></i><span id="serverBadgeText">checking</span>
+                </span>
+              </div>
+              <div class="server-players">
+                <strong id="serverPlayers">--</strong>
+                <span id="serverMax">/ -- players</span>
+              </div>
+              <p class="server-motd" id="serverMotd">waiting for the relay…</p>
+              <div class="server-facts">
+                <span>updated <b id="serverUpdated">--</b></span>
+                <span>slp <b id="serverSlp">--</b> ms</span>
+              </div>
+            </article>
+
+            <article class="server-card">
+              <span class="eyebrow">join address</span>
+              <div class="copy-row">
+                <code id="serverAddress">wss://mc26.bucknbill-mc.workers.dev</code>
+                <button class="copy-btn" id="copyAddress" type="button" data-copy="serverAddress" aria-label="Copy join address">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+                  <span>copy</span>
+                </button>
+              </div>
+              <p class="server-hint">multiplayer → direct connect. paste it in the server address box. works for 26.2, 26.3, 1.12.2, 1.8.8, and java.</p>
+            </article>
+
+            <article class="server-card">
+              <div class="server-card-head">
+                <span class="eyebrow">your ping</span>
+                <button class="small-btn" id="pingNow" type="button">measure</button>
+              </div>
+              <div class="server-ping">
+                <strong id="serverPing">--</strong>
+                <span>ms</span>
+              </div>
+              <p class="server-hint" id="pingHint">round trip to the relay edge, five samples.</p>
+            </article>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -305,36 +375,44 @@
               <span id="gameEdition">world of color</span>
             </div>
           </div>
-          <span class="game-hint" id="gameHint">esc to leave · f for fullscreen</span>
+          <span class="game-hint" id="gameHint">click the game to focus / fullscreen button above</span>
           <div class="game-tools">
             <button class="tool-btn" id="reloadGame" type="button" title="Reload game" aria-label="Reload game">
               <svg class="icon" aria-hidden="true"><use href="#icon-reload" /></svg>
             </button>
-            <a class="tool-btn" id="openGame" href="#" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open in a new tab">
+            <a class="tool-btn" id="openGame" href="#" target="_blank" rel="noopener" title="Pop out in a new tab" aria-label="Pop out in a new tab">
               <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg>
             </a>
-            <button class="tool-btn" id="overlayFullscreen" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen" aria-pressed="false">
+            <button class="tool-btn" id="overlayFullscreen" type="button" title="Fullscreen game (F)" aria-label="Fullscreen game" aria-pressed="false">
               <svg class="icon icon-expand" aria-hidden="true"><use href="#icon-expand" /></svg>
               <svg class="icon icon-collapse" aria-hidden="true"><use href="#icon-collapse" /></svg>
             </button>
             <button class="tool-btn is-danger" id="closeGame" type="button" title="Leave game" aria-label="Leave game">
               <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
-              <span class="tool-label">close</span>
             </button>
           </div>
         </header>
-        <div class="game-stage">
-          <iframe id="gameFrame" title="Minecraft game" allow="fullscreen; autoplay; gamepad"></iframe>
+        <div class="game-stage" id="gameStage" tabindex="-1">
+          <iframe id="gameFrame" title="Minecraft game" tabindex="0" allow="fullscreen; autoplay; gamepad"></iframe>
           <div class="game-loader" id="gameLoader">
             <div class="loader-blocks" aria-hidden="true"><span></span><span></span><span></span></div>
             <p class="loader-kicker" id="loaderKicker">launching 1.12</p>
-            <h2 class="loader-title">building terrain</h2>
+            <h2 class="loader-title" id="loaderTitle">building terrain</h2>
             <p class="loader-note" id="loaderNote">first load can take a moment.</p>
-            <div class="loader-bar" aria-hidden="true"><i></i></div>
-            <button class="text-button" id="loadOpenTab" type="button">trouble loading? open in a new tab</button>
+            <div class="loader-bar" id="loaderBar" aria-hidden="true"><i id="loaderFill"></i></div>
+            <p class="loader-stats" id="loaderStats" hidden>
+              <span id="loaderBytes">--</span>
+              <span id="loaderSpeed">--</span>
+              <span id="loaderEta">--</span>
+            </p>
+            <button class="text-button" id="loadOpenTab" type="button">trouble loading? pop out in a new tab</button>
           </div>
         </div>
       </div>
+      <button class="fs-exit" id="fsExit" type="button" aria-label="Exit fullscreen" title="Exit fullscreen (Esc)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-collapse" /></svg>
+        exit fullscreen
+      </button>
     </div>
 
     <div class="protocol-banner" id="protocolBanner" hidden>

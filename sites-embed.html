@@ -122,13 +122,43 @@
 window.MCSITE_RESOLVE_GAME = (() => {
   const cache = new Map();
   const BASE = ${JSON.stringify(RAW)};
-  return async (version) => {
-    if (cache.has(version.file)) return cache.get(version.file);
+  return async (version, onProgress) => {
+    if (cache.has(version.file)) {
+      const hit = cache.get(version.file);
+      if (onProgress) onProgress({ loaded: hit.size, total: hit.size, cached: true });
+      return hit.url;
+    }
     const res = await fetch(BASE + version.file);
     if (!res.ok) throw new Error("game fetch " + res.status);
-    const bytes = await res.arrayBuffer();
+    const total = Number(res.headers.get("content-length")) || 0;
+
+    if (!res.body || !res.body.getReader) {
+      const blob = await res.blob();
+      if (onProgress) onProgress({ loaded: blob.size, total: total || blob.size });
+      const url = URL.createObjectURL(new Blob([blob], { type: "text/html" }));
+      cache.set(version.file, { url, size: blob.size });
+      return url;
+    }
+
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.length;
+      if (onProgress) onProgress({ loaded, total });
+    }
+
+    const bytes = new Uint8Array(loaded);
+    let offset = 0;
+    chunks.forEach((chunk) => {
+      bytes.set(chunk, offset);
+      offset += chunk.length;
+    });
     const url = URL.createObjectURL(new Blob([bytes], { type: "text/html" }));
-    cache.set(version.file, url);
+    cache.set(version.file, { url, size: loaded });
     return url;
   };
 })();

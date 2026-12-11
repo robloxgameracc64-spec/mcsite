@@ -43,7 +43,29 @@ The page's fullscreen button needs `allowfullscreen` on the iframe. If a host st
 
 - `1` / `2` / `3` — launch 1.12 / 26.2 / 26.3
 - `F` — fullscreen (page, or the game when open)
-- `Esc` — leave the game overlay
+- The game grabs keyboard focus when it loads; click it once if focus was on the toolbar.
+- `Esc` — **never** closes the build. It stays with the game (pointer lock, menus, native fullscreen). Leave with the ✕ button or the exit-fullscreen pill.
+
+## Server tab
+
+The `server` tab reads the live 26.2 relay:
+
+- up/down badge, players / maxPlayers, MOTD, server ping
+- permanent join address with copy button
+- viewer ping measured against the Worker edge (5 samples, median)
+
+It polls `https://mc26.bucknbill-mc.workers.dev/api/join` every 10 s (visible
+tabs only) and is CORS-open, so it works from GitHub Pages and the Sites embed.
+`players` shows `--` rather than `0` when the status is stale.
+
+## Extras
+
+- Clicking a build streams it with a real progress bar: downloaded size, live
+  MB/s, and an ETA, then hands the finished build to the iframe as a `blob:` URL.
+- Pop out opens `about:blank` and writes the running build into it, so the tab
+  does not depend on a `github.io` URL and can keep playing while the launcher
+  tab is closed.
+- Builds are cached in memory, so relaunching the same version is instant.
 
 ## Layout
 
