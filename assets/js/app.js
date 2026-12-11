@@ -36,6 +36,12 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isFile = window.location.protocol === "file:";
 
+  // Optional hook for hosts that cannot serve games/ directly (e.g. a Google
+  // Sites embed fetching builds from GitHub). Returns a URL the iframe can use.
+  const gameResolver =
+    typeof window.MCSITE_RESOLVE_GAME === "function" ? window.MCSITE_RESOLVE_GAME : null;
+  let loadSeq = 0;
+
   const overlay = document.getElementById("gameOverlay");
   const frame = document.getElementById("gameFrame");
   const loader = document.getElementById("gameLoader");
@@ -134,7 +140,7 @@
 
   /* ---------- launch / close ---------- */
 
-  function openGame(id, point) {
+  async function openGame(id, point) {
     const version = VERSIONS[id];
     if (!version) return;
 
@@ -151,16 +157,28 @@
     gameThumb.alt = "";
     gameTitle.textContent = version.label;
     gameEdition.textContent = version.edition;
-    openGameLink.href = version.file;
     openGameLink.title = `Open ${version.label} in a new tab`;
 
     window.clearTimeout(closeTimer);
     showLoader(version);
     setOverlayOpen(true);
 
-    if (frame.getAttribute("src") !== version.file) {
-      frame.src = version.file;
+    const seq = ++loadSeq;
+
+    if (gameResolver) {
+      try {
+        const resolved = await gameResolver(version);
+        if (seq !== loadSeq || current !== id) return;
+        openGameLink.href = resolved;
+        frame.src = resolved;
+      } catch {
+        if (seq === loadSeq) {
+          loaderNote.textContent = "could not fetch the build — github may be blocked on this network.";
+        }
+        return;
+      }
     } else {
+      openGameLink.href = version.file;
       frame.src = version.file;
     }
 
@@ -178,6 +196,8 @@
 
   function closeGame() {
     if (!current && overlay.hidden) return;
+
+    loadSeq += 1;
 
     if (document.fullscreenElement === overlay) {
       document.exitFullscreen().catch(() => {});
@@ -206,9 +226,21 @@
     }
   }
 
-  function openInNewTab(id) {
+  async function openInNewTab(id) {
     const version = VERSIONS[id];
     if (!version) return;
+
+    if (gameResolver) {
+      try {
+        const resolved = await gameResolver(version);
+        const win = window.open(resolved, "_blank", "noopener");
+        if (!win) showToast("popup blocked by the browser.");
+      } catch {
+        showToast("could not fetch the build.");
+      }
+      return;
+    }
+
     window.open(version.file, "_blank", "noopener");
   }
 
@@ -297,7 +329,7 @@
     try {
       frame.contentWindow.location.reload();
     } catch {
-      frame.src = `${version.file}?reload=${Date.now()}`;
+      if (!gameResolver) frame.src = `${version.file}?reload=${Date.now()}`;
     }
   });
 
